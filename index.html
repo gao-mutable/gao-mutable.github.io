@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="小高的个人任务看板 —— 一个简单的静态网站示例">
+  <title>小高的任务看板</title>
+  <script async src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-analytics@latest/lib/analytics.global.js"></script>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app">
+    <!-- 顶部导航 -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark">✓</div>
+        <div>
+          <h1>小高的任务看板</h1>
+          <p class="subtitle" id="todayText">把想做的事记下来，剩下的交给图表</p>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <span class="badge">GitHub Pages</span>
+        <button class="icon-btn" id="themeBtn" type="button" title="切换深色 / 浅色">🌙</button>
+      </div>
+    </header>
+
+    <!-- 统计卡片 -->
+    <section class="stats" aria-label="任务概览">
+      <div class="stat-card">
+        <span class="stat-label">全部任务</span>
+        <strong class="stat-value" id="statTotal">0</strong>
+        <span class="stat-hint">累计创建</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">已完成</span>
+        <strong class="stat-value accent-green" id="statDone">0</strong>
+        <span class="stat-hint">继续保持</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">待办</span>
+        <strong class="stat-value accent-orange" id="statTodo">0</strong>
+        <span class="stat-hint">还没动手</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">完成率</span>
+        <strong class="stat-value accent-blue" id="statRate">0%</strong>
+        <span class="stat-hint">整体进度</span>
+      </div>
+    </section>
+
+    <main class="grid">
+      <!-- 左栏：添加 + 列表 -->
+      <section class="panel">
+        <div class="panel-head">
+          <h2>任务清单</h2>
+          <button class="text-btn" id="clearDoneBtn" type="button">清理已完成</button>
+        </div>
+
+        <form class="task-form" id="taskForm">
+          <input id="titleInput" type="text" maxlength="80" placeholder="今天要做点什么？" required>
+          <div class="form-row">
+            <select id="categoryInput" aria-label="分类">
+              <option value="工作">工作</option>
+              <option value="生活">生活</option>
+              <option value="学习">学习</option>
+              <option value="其他">其他</option>
+            </select>
+            <select id="priorityInput" aria-label="优先级">
+              <option value="中">中优先级</option>
+              <option value="高">高优先级</option>
+              <option value="低">低优先级</option>
+            </select>
+            <input id="dateInput" type="date" aria-label="截止日期">
+          </div>
+          <button class="primary-btn" type="submit">＋ 添加任务</button>
+        </form>
+
+        <div class="list-toolbar">
+          <div class="tabs" id="filterTabs">
+            <button class="tab active" data-filter="all" type="button">全部</button>
+            <button class="tab" data-filter="todo" type="button">待办</button>
+            <button class="tab" data-filter="done" type="button">已完成</button>
+          </div>
+          <input class="search" id="searchInput" type="search" placeholder="搜索任务…">
+        </div>
+
+        <ul class="task-list" id="taskList"></ul>
+        <p class="empty" id="emptyTip" hidden>这里空空的，上面加一条试试 👆</p>
+      </section>
+
+      <!-- 右栏：可视化 -->
+      <aside class="side">
+        <section class="panel chart-panel">
+          <div class="panel-head"><h2>完成进度</h2></div>
+          <div class="donut-wrap">
+            <svg viewBox="0 0 160 160" class="donut" role="img" aria-label="完成率环形图">
+              <circle class="donut-bg" cx="80" cy="80" r="62"></circle>
+              <circle class="donut-fg" id="donutFg" cx="80" cy="80" r="62"></circle>
+            </svg>
+            <div class="donut-center">
+              <strong id="donutRate">0%</strong>
+              <span>已完成</span>
+            </div>
+          </div>
+          <p class="chart-note" id="donutNote">还没有任务，添加后这里会动起来</p>
+        </section>
+
+        <section class="panel chart-panel">
+          <div class="panel-head"><h2>分类分布</h2></div>
+          <div class="bars" id="categoryBars"></div>
+        </section>
+
+        <section class="panel chart-panel">
+          <div class="panel-head"><h2>近 7 天完成量</h2></div>
+          <div class="spark" id="weekBars"></div>
+        </section>
+      </aside>
+    </main>
+
+    <footer class="footer">
+      <span>数据保存在你的浏览器本地，不会上传到任何服务器。</span>
+      <span>代码托管在 GitHub · 随你喜欢随便改</span>
+    </footer>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
