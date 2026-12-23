@@ -22,9 +22,11 @@
       <div class="topbar-actions">
         <span class="badge">GitHub Pages</span>
         <button class="icon-btn" id="themeBtn" type="button" title="切换深色 / 浅色">🌙</button>
+        <button class="icon-btn" id="settingsBtn" type="button" title="设置" aria-label="打开设置">⚙️</button>
       </div>
     </header>
 
+    <div class="workspace">
     <!-- 模块导航 -->
     <nav class="module-nav" id="moduleNav" aria-label="功能模块">
       <button class="module-tab active" type="button" data-module="task">📋 任务看板</button>
@@ -36,6 +38,7 @@
       <button class="module-tab" type="button" data-module="toolbox">🧮 快捷工具</button>
     </nav>
 
+    <div class="content">
     <!-- 模块一：任务看板（已上线） -->
     <section class="module-panel" id="panel-task" data-module-panel="task">
       <!-- 统计卡片 -->
@@ -273,6 +276,34 @@
         <span>代码托管在 GitHub · 随你喜欢随便改</span>
       </span>
     </footer>
+    </div><!-- /.content -->
+    </div><!-- /.workspace -->
+
+    <!-- 设置弹窗 -->
+    <dialog class="settings-dialog" id="settingsDialog" aria-labelledby="settingsTitle">
+      <div class="dialog-head">
+        <h2 id="settingsTitle">设置</h2>
+        <button class="icon-btn" id="settingsCloseBtn" type="button" title="关闭" aria-label="关闭设置">✕</button>
+      </div>
+      <fieldset class="setting-group">
+        <legend>导航栏位置</legend>
+        <label class="setting-option">
+          <input type="radio" name="navPos" value="top" checked>
+          <span>
+            <strong>顶部横向</strong>
+            <small>所有模块排在页面上方，窗口窄时自动换行</small>
+          </span>
+        </label>
+        <label class="setting-option">
+          <input type="radio" name="navPos" value="side">
+          <span>
+            <strong>左侧栏</strong>
+            <small>模块竖着排在左边，窗口窄时自动切回顶部换行</small>
+          </span>
+        </label>
+      </fieldset>
+      <p class="dialog-note">设置只保存在本机浏览器，和任务数据一样不会上传。</p>
+    </dialog>
   </div>
 
   <script src="app.js"></script>

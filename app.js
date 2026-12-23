@@ -3,6 +3,9 @@
 const STORAGE_KEY = 'gao_tasks_v1';
 const THEME_KEY = 'gao_theme_v1';
 const MODULE_KEY = 'gao_module_v1';
+const NAV_KEY = 'gao_nav_pos_v1';
+// 导航栏位置：top 顶部横向 / side 左侧竖栏；窄窗口统一回退顶部换行
+const NAV_POSITIONS = ['top', 'side'];
 // 已注册的模块：task 已上线，其余为占位窗口；新增模块时在这里和 index.html 的 moduleNav / module-panel 同步加
 const MODULES = ['task', 'notes', 'pomodoro', 'habit', 'ledger', 'countdown', 'toolbox'];
 const CATEGORIES = ['工作', '生活', '学习', '其他'];
@@ -328,6 +331,27 @@ document.getElementById('moduleNav').addEventListener('click', e => {
   if (btn) switchModule(btn.dataset.module);
 });
 
+// 设置：导航栏位置（顶部横向 / 左侧竖栏），记在本机浏览器
+const appEl = document.querySelector('.app');
+const settingsDialog = document.getElementById('settingsDialog');
+const navRadios = document.querySelectorAll('input[name="navPos"]');
+
+function applyNavPos(pos) {
+  if (!NAV_POSITIONS.includes(pos)) pos = 'top';
+  appEl.dataset.nav = pos;
+  navRadios.forEach(r => { r.checked = r.value === pos; });
+  safeSet(NAV_KEY, pos);
+}
+
+document.getElementById('settingsBtn').addEventListener('click', () => settingsDialog.showModal());
+document.getElementById('settingsCloseBtn').addEventListener('click', () => settingsDialog.close());
+settingsDialog.addEventListener('click', e => {
+  if (e.target === settingsDialog) settingsDialog.close();
+});
+navRadios.forEach(r => r.addEventListener('change', () => {
+  if (r.checked) applyNavPos(r.value);
+}));
+
 // 占位模块：窗口里的按钮点了给一句「开发中」提示，不做实际功能
 document.querySelectorAll('.module-soon').forEach(panel => {
   panel.addEventListener('click', e => {
@@ -344,4 +368,5 @@ document.getElementById('todayText').textContent =
   `${now.getFullYear()} 年 ${now.getMonth() + 1} 月 ${now.getDate()} 日 · 一个网址，一堆顺手的小工具`;
 
 switchModule(safeGet(MODULE_KEY) || 'task');
+applyNavPos(safeGet(NAV_KEY) || 'top');
 render();

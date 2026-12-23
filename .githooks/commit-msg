@@ -1,0 +1,31 @@
+#!/bin/sh
+# 提交前检查：commit message 必须带「为什么改」的说明。
+# 启用方式：git config core.hooksPath .githooks
+# 通过条件：标题行之外，有以 "Why:" 或 "为什么：" 开头的一行。
+
+msg_file="$1"
+msg=$(cat "$msg_file")
+
+# 合并、回滚、自动生成的提交放行
+case "$msg" in
+  Merge*|Revert*|fixup!*|squash!*) exit 0 ;;
+esac
+
+# 空 message 交给 git 自己报错
+if ! printf '%s\n' "$msg" | grep -q '[^[:space:]]'; then
+  exit 0
+fi
+
+if ! printf '%s\n' "$msg" | grep -Eq '^(Why|为什么)[:：]'; then
+  echo "" >&2
+  echo "✕ 提交被拦下：还差一条「为什么改」的说明。" >&2
+  echo "" >&2
+  echo "请在标题后空一行，加一段（示例）：" >&2
+  echo "  <标题：做了什么>" >&2
+  echo "" >&2
+  echo "  Why: <为什么做这个改动 / 解决什么问题>" >&2
+  echo "" >&2
+  echo "并把这次改动补进 CHANGELOG.md。" >&2
+  echo "" >&2
+  exit 1
+fi
