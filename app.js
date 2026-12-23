@@ -7,6 +7,7 @@ const CATEGORY_COLORS = { 工作: '#4f46e5', 生活: '#10b981', 学习: '#f59e0b
 const PRIORITY_CLASS = { 高: 'high', 中: 'mid', 低: 'low' };
 const DONUT_CIRCUMFERENCE = 2 * Math.PI * 62; // 与 CSS 中 r="62" 对应
 
+let storageOk = true;
 let tasks = loadTasks();
 let filter = 'all';
 let keyword = '';
@@ -20,13 +21,55 @@ function todayStr(offset = 0) {
   return `${d.getFullYear()}-${m}-${day}`;
 }
 
-function loadTasks() {
+// 所有 localStorage 读写统一走这里：存储被禁用时不再让脚本中断
+function showStorageWarning(detail) {
+  const box = document.getElementById('storageAlert');
+  if (!box) return;
+  box.hidden = false;
+  box.textContent = `本地存储不可用，改动只在本次打开时有效，刷新后会丢失（${detail}）。请检查是否处于无痕/隐私模式，或浏览器是否禁止了此站点的 Cookie 与站点数据；重要任务请用页脚「导出备份」保存。`;
+  const status = document.getElementById('storageStatus');
+  if (status) status.textContent = '⚠️ 当前未能保存，刷新后改动会丢失';
+}
+
+function updateStorageStatus(note) {
+  const el = document.getElementById('storageStatus');
+  if (!el || !storageOk) return;
+  const time = new Date().toTimeString().slice(0, 5);
+  el.textContent = note || `已保存到本机浏览器 · ${time} · 不会上传服务器`;
+}
+
+function safeGet(key) {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (raw) return JSON.parse(raw);
+    return localStorage.getItem(key);
   } catch (e) {
-    console.warn('读取本地数据失败，使用示例数据', e);
+    storageOk = false;
+    console.warn('读取本地存储失败', e);
+    showStorageWarning(e.name || '读取被拒绝');
+    return null;
   }
+}
+
+function safeSet(key, value) {
+  try {
+    localStorage.setItem(key, value);
+    storageOk = true;
+    const box = document.getElementById('storageAlert');
+    if (box) box.hidden = true;
+    updateStorageStatus();
+    return true;
+  } catch (e) {
+    storageOk = false;
+    console.warn('写入本地存储失败', e);
+    showStorageWarning(e.name || '写入被拒绝');
+    return false;
+  }
+}
+
+function normalizeTasks(list) {
+  return list.filter(t => t && typeof t === 'object' && typeof t.title === 'string');
+}
+
+function demoTasks() {
   // 首次打开时的示例数据，方便直接看到图表效果
   return [
     { id: 'demo1', title: '把个人网站上线到 GitHub Pages', category: '工作', priority: '高', due: todayStr(1), done: false, doneAt: null, createdAt: todayStr(-2) },
@@ -37,8 +80,24 @@ function loadTasks() {
   ];
 }
 
+function loadTasks() {
+  const raw = safeGet(STORAGE_KEY);
+  if (raw !== null) {
+    try {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) return normalizeTasks(parsed);
+    } catch (e) {
+      console.warn('本地数据格式异常，使用示例数据', e);
+    }
+  }
+  // 首次打开或数据损坏时即写盘，避免示例数据被误认为「已保存的任务」
+  const demo = demoTasks();
+  safeSet(STORAGE_KEY, JSON.stringify(demo));
+  return demo;
+}
+
 function saveTasks() {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
+  return safeSet(STORAGE_KEY, JSON.stringify(tasks));
 }
 
 function escapeHtml(s) {
@@ -190,11 +249,60 @@ const themeBtn = document.getElementById('themeBtn');
 function applyTheme(theme) {
   document.documentElement.dataset.theme = theme;
   themeBtn.textContent = theme === 'dark' ? '☀️' : '🌙';
-  localStorage.setItem(THEME_KEY, theme);
+  safeSet(THEME_KEY, theme);
 }
-applyTheme(localStorage.getItem(THEME_KEY) || 'light');
+applyTheme(safeGet(THEME_KEY) || 'light');
 themeBtn.addEventListener('click', () => {
   applyTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
+});
+
+// 多标签页同步：避免旧标签页用过期数据覆盖新改动
+window.addEventListener('storage', e => {
+  if (e.key !== STORAGE_KEY || e.newValue === null) return;
+  try {
+    const parsed = JSON.parse(e.newValue);
+    if (!Array.isArray(parsed)) return;
+    tasks = normalizeTasks(parsed);
+    render();
+    updateStorageStatus('已同步其它标签页的改动');
+  } catch (err) {
+    console.warn('同步本地数据失败', err);
+  }
+});
+
+// 备份与恢复：换浏览器、清缓存时用来保住数据
+document.getElementById('exportBtn').addEventListener('click', () => {
+  const blob = new Blob([JSON.stringify(tasks, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `gao-tasks-${todayStr()}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+});
+
+const importFile = document.getElementById('importFile');
+document.getElementById('importBtn').addEventListener('click', () => importFile.click());
+importFile.addEventListener('change', () => {
+  const file = importFile.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const parsed = JSON.parse(reader.result);
+      if (!Array.isArray(parsed)) throw new Error('不是任务数组');
+      const clean = normalizeTasks(parsed);
+      if (!clean.length && parsed.length) throw new Error('没有有效任务');
+      tasks = clean;
+      saveTasks();
+      render();
+      updateStorageStatus(`已导入 ${tasks.length} 条任务`);
+    } catch (err) {
+      alert('导入失败：请选择本网站导出的 JSON 备份文件。');
+    }
+    importFile.value = '';
+  };
+  reader.readAsText(file);
 });
 
 // 顶部日期
