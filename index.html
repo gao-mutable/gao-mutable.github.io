@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="小高的个人任务看板 —— 一个简单的静态网站示例">
-  <title>小高的任务看板</title>
+  <meta name="description" content="小高的多元工作台 —— 一个纯静态的本地小工具集合">
+  <title>小高的多元工作台</title>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -13,10 +13,10 @@
     <!-- 顶部导航 -->
     <header class="topbar">
       <div class="brand">
-        <div class="brand-mark">✓</div>
+        <div class="brand-mark">🧰</div>
         <div>
-          <h1>小高的任务看板</h1>
-          <p class="subtitle" id="todayText">把想做的事记下来，剩下的交给图表</p>
+          <h1>小高的多元工作台</h1>
+          <p class="subtitle" id="todayText">一个网址，一堆顺手的小工具</p>
         </div>
       </div>
       <div class="topbar-actions">
@@ -25,98 +25,244 @@
       </div>
     </header>
 
-    <!-- 统计卡片 -->
-    <section class="stats" aria-label="任务概览">
-      <div class="stat-card">
-        <span class="stat-label">全部任务</span>
-        <strong class="stat-value" id="statTotal">0</strong>
-        <span class="stat-hint">累计创建</span>
-      </div>
-      <div class="stat-card">
-        <span class="stat-label">已完成</span>
-        <strong class="stat-value accent-green" id="statDone">0</strong>
-        <span class="stat-hint">继续保持</span>
-      </div>
-      <div class="stat-card">
-        <span class="stat-label">待办</span>
-        <strong class="stat-value accent-orange" id="statTodo">0</strong>
-        <span class="stat-hint">还没动手</span>
-      </div>
-      <div class="stat-card">
-        <span class="stat-label">完成率</span>
-        <strong class="stat-value accent-blue" id="statRate">0%</strong>
-        <span class="stat-hint">整体进度</span>
+    <!-- 模块导航 -->
+    <nav class="module-nav" id="moduleNav" aria-label="功能模块">
+      <button class="module-tab active" type="button" data-module="task">📋 任务看板</button>
+      <button class="module-tab" type="button" data-module="notes">📝 备忘录</button>
+      <button class="module-tab" type="button" data-module="pomodoro">⏱️ 番茄钟</button>
+      <button class="module-tab" type="button" data-module="habit">✅ 习惯打卡</button>
+      <button class="module-tab" type="button" data-module="ledger">💰 记账本</button>
+      <button class="module-tab" type="button" data-module="countdown">⏳ 倒计时</button>
+      <button class="module-tab" type="button" data-module="toolbox">🧮 快捷工具</button>
+    </nav>
+
+    <!-- 模块一：任务看板（已上线） -->
+    <section class="module-panel" id="panel-task" data-module-panel="task">
+      <!-- 统计卡片 -->
+      <section class="stats" aria-label="任务概览">
+        <div class="stat-card">
+          <span class="stat-label">全部任务</span>
+          <strong class="stat-value" id="statTotal">0</strong>
+          <span class="stat-hint">累计创建</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">已完成</span>
+          <strong class="stat-value accent-green" id="statDone">0</strong>
+          <span class="stat-hint">继续保持</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">待办</span>
+          <strong class="stat-value accent-orange" id="statTodo">0</strong>
+          <span class="stat-hint">还没动手</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">完成率</span>
+          <strong class="stat-value accent-blue" id="statRate">0%</strong>
+          <span class="stat-hint">整体进度</span>
+        </div>
+      </section>
+
+      <main class="grid">
+        <!-- 左栏：添加 + 列表 -->
+        <section class="panel">
+          <div class="panel-head">
+            <h2>任务清单</h2>
+            <button class="text-btn" id="clearDoneBtn" type="button">清理已完成</button>
+          </div>
+
+          <form class="task-form" id="taskForm">
+            <input id="titleInput" type="text" maxlength="80" placeholder="今天要做点什么？" required>
+            <div class="form-row">
+              <select id="categoryInput" aria-label="分类">
+                <option value="工作">工作</option>
+                <option value="生活">生活</option>
+                <option value="学习">学习</option>
+                <option value="其他">其他</option>
+              </select>
+              <select id="priorityInput" aria-label="优先级">
+                <option value="中">中优先级</option>
+                <option value="高">高优先级</option>
+                <option value="低">低优先级</option>
+              </select>
+              <input id="dateInput" type="date" aria-label="截止日期">
+            </div>
+            <button class="primary-btn" type="submit">＋ 添加任务</button>
+          </form>
+
+          <div class="list-toolbar">
+            <div class="tabs" id="filterTabs">
+              <button class="tab active" data-filter="all" type="button">全部</button>
+              <button class="tab" data-filter="todo" type="button">待办</button>
+              <button class="tab" data-filter="done" type="button">已完成</button>
+            </div>
+            <input class="search" id="searchInput" type="search" placeholder="搜索任务…">
+          </div>
+
+          <ul class="task-list" id="taskList"></ul>
+          <p class="empty" id="emptyTip" hidden>这里空空的，上面加一条试试 👆</p>
+        </section>
+
+        <!-- 右栏：可视化 -->
+        <aside class="side">
+          <section class="panel chart-panel">
+            <div class="panel-head"><h2>完成进度</h2></div>
+            <div class="donut-wrap">
+              <svg viewBox="0 0 160 160" class="donut" role="img" aria-label="完成率环形图">
+                <circle class="donut-bg" cx="80" cy="80" r="62"></circle>
+                <circle class="donut-fg" id="donutFg" cx="80" cy="80" r="62"></circle>
+              </svg>
+              <div class="donut-center">
+                <strong id="donutRate">0%</strong>
+                <span>已完成</span>
+              </div>
+            </div>
+            <p class="chart-note" id="donutNote">还没有任务，添加后这里会动起来</p>
+          </section>
+
+          <section class="panel chart-panel">
+            <div class="panel-head"><h2>分类分布</h2></div>
+            <div class="bars" id="categoryBars"></div>
+          </section>
+
+          <section class="panel chart-panel">
+            <div class="panel-head"><h2>近 7 天完成量</h2></div>
+            <div class="spark" id="weekBars"></div>
+          </section>
+        </aside>
+      </main>
+    </section>
+
+    <!-- 模块二：备忘录（占位窗口） -->
+    <section class="module-panel module-soon" id="panel-notes" data-module-panel="notes" hidden>
+      <div class="window">
+        <div class="window-bar">
+          <span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="window-title">小高工作台 · 备忘录</span>
+          <span class="status-pill">即将上线</span>
+        </div>
+        <div class="window-body">
+          <div class="window-icon" aria-hidden="true">📝</div>
+          <h2>备忘录</h2>
+          <p class="window-desc">随手记下灵感、会议要点和临时想法，不再到处翻便签。</p>
+          <div class="window-chips"><span>快速记录</span><span>标签分类</span><span>本地保存</span></div>
+          <div class="soon-preview">
+            <input type="text" placeholder="在这里随手记一笔…（开发中）" disabled aria-label="备忘录输入框示意">
+            <button class="soon-btn" type="button" data-soon="备忘录">保存</button>
+          </div>
+          <p class="soon-tip" data-soon-tip hidden>🚧 备忘录正在开发中，先把要记的事写到「任务看板」里吧。</p>
+        </div>
       </div>
     </section>
 
-    <main class="grid">
-      <!-- 左栏：添加 + 列表 -->
-      <section class="panel">
-        <div class="panel-head">
-          <h2>任务清单</h2>
-          <button class="text-btn" id="clearDoneBtn" type="button">清理已完成</button>
+    <!-- 模块三：番茄钟（占位窗口） -->
+    <section class="module-panel module-soon" id="panel-pomodoro" data-module-panel="pomodoro" hidden>
+      <div class="window">
+        <div class="window-bar">
+          <span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="window-title">小高工作台 · 番茄钟</span>
+          <span class="status-pill">即将上线</span>
         </div>
-
-        <form class="task-form" id="taskForm">
-          <input id="titleInput" type="text" maxlength="80" placeholder="今天要做点什么？" required>
-          <div class="form-row">
-            <select id="categoryInput" aria-label="分类">
-              <option value="工作">工作</option>
-              <option value="生活">生活</option>
-              <option value="学习">学习</option>
-              <option value="其他">其他</option>
-            </select>
-            <select id="priorityInput" aria-label="优先级">
-              <option value="中">中优先级</option>
-              <option value="高">高优先级</option>
-              <option value="低">低优先级</option>
-            </select>
-            <input id="dateInput" type="date" aria-label="截止日期">
+        <div class="window-body">
+          <div class="window-icon" aria-hidden="true">⏱️</div>
+          <h2>番茄钟</h2>
+          <p class="window-desc">25 分钟专注 + 5 分钟休息，把大任务拆成一段段能完成的小时间。</p>
+          <div class="window-chips"><span>专注计时</span><span>休息提醒</span><span>今日次数</span></div>
+          <div class="soon-preview">
+            <input type="text" value="25:00 · 准备开始专注" disabled aria-label="番茄钟计时示意">
+            <button class="soon-btn" type="button" data-soon="番茄钟">开始</button>
           </div>
-          <button class="primary-btn" type="submit">＋ 添加任务</button>
-        </form>
-
-        <div class="list-toolbar">
-          <div class="tabs" id="filterTabs">
-            <button class="tab active" data-filter="all" type="button">全部</button>
-            <button class="tab" data-filter="todo" type="button">待办</button>
-            <button class="tab" data-filter="done" type="button">已完成</button>
-          </div>
-          <input class="search" id="searchInput" type="search" placeholder="搜索任务…">
+          <p class="soon-tip" data-soon-tip hidden>🚧 番茄钟正在开发中，先给自己定个 25 分钟的闹钟吧。</p>
         </div>
+      </div>
+    </section>
 
-        <ul class="task-list" id="taskList"></ul>
-        <p class="empty" id="emptyTip" hidden>这里空空的，上面加一条试试 👆</p>
-      </section>
-
-      <!-- 右栏：可视化 -->
-      <aside class="side">
-        <section class="panel chart-panel">
-          <div class="panel-head"><h2>完成进度</h2></div>
-          <div class="donut-wrap">
-            <svg viewBox="0 0 160 160" class="donut" role="img" aria-label="完成率环形图">
-              <circle class="donut-bg" cx="80" cy="80" r="62"></circle>
-              <circle class="donut-fg" id="donutFg" cx="80" cy="80" r="62"></circle>
-            </svg>
-            <div class="donut-center">
-              <strong id="donutRate">0%</strong>
-              <span>已完成</span>
-            </div>
+    <!-- 模块四：习惯打卡（占位窗口） -->
+    <section class="module-panel module-soon" id="panel-habit" data-module-panel="habit" hidden>
+      <div class="window">
+        <div class="window-bar">
+          <span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="window-title">小高工作台 · 习惯打卡</span>
+          <span class="status-pill">即将上线</span>
+        </div>
+        <div class="window-body">
+          <div class="window-icon" aria-hidden="true">✅</div>
+          <h2>习惯打卡</h2>
+          <p class="window-desc">每天勾一下，连续天数自动累计，养成好习惯不靠硬撑。</p>
+          <div class="window-chips"><span>每日打卡</span><span>连续天数</span><span>月度回顾</span></div>
+          <div class="soon-preview">
+            <input type="text" placeholder="今天也要打个卡…（开发中）" disabled aria-label="习惯打卡输入框示意">
+            <button class="soon-btn" type="button" data-soon="习惯打卡">打卡</button>
           </div>
-          <p class="chart-note" id="donutNote">还没有任务，添加后这里会动起来</p>
-        </section>
+          <p class="soon-tip" data-soon-tip hidden>🚧 习惯打卡正在开发中，先到「任务看板」里记一条吧。</p>
+        </div>
+      </div>
+    </section>
 
-        <section class="panel chart-panel">
-          <div class="panel-head"><h2>分类分布</h2></div>
-          <div class="bars" id="categoryBars"></div>
-        </section>
+    <!-- 模块五：记账本（占位窗口） -->
+    <section class="module-panel module-soon" id="panel-ledger" data-module-panel="ledger" hidden>
+      <div class="window">
+        <div class="window-bar">
+          <span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="window-title">小高工作台 · 记账本</span>
+          <span class="status-pill">即将上线</span>
+        </div>
+        <div class="window-body">
+          <div class="window-icon" aria-hidden="true">💰</div>
+          <h2>记账本</h2>
+          <p class="window-desc">记下每一笔收支，月末一眼看清钱都花在了哪。</p>
+          <div class="window-chips"><span>收支记录</span><span>分类统计</span><span>月度小结</span></div>
+          <div class="soon-preview">
+            <input type="text" placeholder="午饭 ¥25 · 开发中" disabled aria-label="记账输入框示意">
+            <button class="soon-btn" type="button" data-soon="记账本">记一笔</button>
+          </div>
+          <p class="soon-tip" data-soon-tip hidden>🚧 记账本正在开发中，先用手机备忘录顶一阵子吧。</p>
+        </div>
+      </div>
+    </section>
 
-        <section class="panel chart-panel">
-          <div class="panel-head"><h2>近 7 天完成量</h2></div>
-          <div class="spark" id="weekBars"></div>
-        </section>
-      </aside>
-    </main>
+    <!-- 模块六：倒计时（占位窗口） -->
+    <section class="module-panel module-soon" id="panel-countdown" data-module-panel="countdown" hidden>
+      <div class="window">
+        <div class="window-bar">
+          <span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="window-title">小高工作台 · 倒计时</span>
+          <span class="status-pill">即将上线</span>
+        </div>
+        <div class="window-body">
+          <div class="window-icon" aria-hidden="true">⏳</div>
+          <h2>倒计时</h2>
+          <p class="window-desc">重要日子还有多少天，纪念日、截止日都别忘了。</p>
+          <div class="window-chips"><span>纪念日</span><span>截止日</span><span>桌面提醒</span></div>
+          <div class="soon-preview">
+            <input type="text" placeholder="还有 30 天 · 先占个位" disabled aria-label="倒计时输入框示意">
+            <button class="soon-btn" type="button" data-soon="倒计时">添加日子</button>
+          </div>
+          <p class="soon-tip" data-soon-tip hidden>🚧 倒计时正在开发中，重要的日子可以先加到「任务看板」并设截止日期。</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 模块七：快捷工具（占位窗口） -->
+    <section class="module-panel module-soon" id="panel-toolbox" data-module-panel="toolbox" hidden>
+      <div class="window">
+        <div class="window-bar">
+          <span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="window-title">小高工作台 · 快捷工具</span>
+          <span class="status-pill">即将上线</span>
+        </div>
+        <div class="window-body">
+          <div class="window-icon" aria-hidden="true">🧮</div>
+          <h2>快捷工具</h2>
+          <p class="window-desc">计算器、单位换算、时间戳……顺手的小工具都收进这个抽屉。</p>
+          <div class="window-chips"><span>计算器</span><span>单位换算</span><span>时间戳</span></div>
+          <div class="soon-preview">
+            <input type="text" placeholder="1 + 1 = ?（开发中）" disabled aria-label="快捷工具输入框示意">
+            <button class="soon-btn" type="button" data-soon="快捷工具">打开</button>
+          </div>
+          <p class="soon-tip" data-soon-tip hidden>🚧 快捷工具正在开发中，很快就能在这里直接算。</p>
+        </div>
+      </div>
+    </section>
 
     <footer class="footer">
       <span id="storageStatus">数据保存在你的浏览器本地，不会上传到任何服务器。</span>

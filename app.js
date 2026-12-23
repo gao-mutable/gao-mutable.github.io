@@ -1,7 +1,10 @@
-/* 小高的任务看板 —— 全部逻辑都在这个文件里，纯原生 JS，无需构建工具 */
+/* 小高的多元工作台 —— 全部逻辑都在这个文件里，纯原生 JS，无需构建工具 */
 
 const STORAGE_KEY = 'gao_tasks_v1';
 const THEME_KEY = 'gao_theme_v1';
+const MODULE_KEY = 'gao_module_v1';
+// 已注册的模块：task 已上线，其余为占位窗口；新增模块时在这里和 index.html 的 moduleNav / module-panel 同步加
+const MODULES = ['task', 'notes', 'pomodoro', 'habit', 'ledger', 'countdown', 'toolbox'];
 const CATEGORIES = ['工作', '生活', '学习', '其他'];
 const CATEGORY_COLORS = { 工作: '#4f46e5', 生活: '#10b981', 学习: '#f59e0b', 其他: '#94a3b8' };
 const PRIORITY_CLASS = { 高: 'high', 中: 'mid', 低: 'low' };
@@ -305,9 +308,40 @@ importFile.addEventListener('change', () => {
   reader.readAsText(file);
 });
 
+// 模块切换：一次只显示一个模块面板，并记住上次所在模块
+function switchModule(id) {
+  if (!MODULES.includes(id)) id = 'task';
+  document.querySelectorAll('[data-module-panel]').forEach(p => {
+    p.hidden = p.dataset.modulePanel !== id;
+  });
+  document.querySelectorAll('#moduleNav .module-tab').forEach(btn => {
+    const active = btn.dataset.module === id;
+    btn.classList.toggle('active', active);
+    if (active) btn.setAttribute('aria-current', 'page');
+    else btn.removeAttribute('aria-current');
+  });
+  safeSet(MODULE_KEY, id);
+}
+
+document.getElementById('moduleNav').addEventListener('click', e => {
+  const btn = e.target.closest('.module-tab');
+  if (btn) switchModule(btn.dataset.module);
+});
+
+// 占位模块：窗口里的按钮点了给一句「开发中」提示，不做实际功能
+document.querySelectorAll('.module-soon').forEach(panel => {
+  panel.addEventListener('click', e => {
+    const btn = e.target.closest('.soon-btn');
+    if (!btn) return;
+    const tip = panel.querySelector('[data-soon-tip]');
+    if (tip) tip.hidden = false;
+  });
+});
+
 // 顶部日期
 const now = new Date();
 document.getElementById('todayText').textContent =
-  `${now.getFullYear()} 年 ${now.getMonth() + 1} 月 ${now.getDate()} 日 · 把想做的事记下来，剩下的交给图表`;
+  `${now.getFullYear()} 年 ${now.getMonth() + 1} 月 ${now.getDate()} 日 · 一个网址，一堆顺手的小工具`;
 
+switchModule(safeGet(MODULE_KEY) || 'task');
 render();
